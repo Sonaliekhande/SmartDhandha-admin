@@ -4994,18 +4994,27 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
         
         {/* --- CREATE INVOICE / BILL Tab --- */}
         {activeTab === "invoice" && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white rounded-2xl shadow p-6">
-              <h2 className="text-xl font-semibold text-gray-800 mb-4">
-                Create {inv.type === 'sale' ? 'Sale Invoice' : 'Purchase Bill'}
-              </h2>
-              <form onSubmit={submitInvoice} className="space-y-4">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+              <div className="flex items-start justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-white to-blue-50/70 px-5 py-5 sm:px-7">
+                <div className="min-w-0">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#0066A3]">Billing workspace</p>
+                  <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                    Create {inv.type === 'sale' ? 'Sale Invoice' : 'Purchase Bill'}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">Enter the party and item details, then review the total before saving.</p>
+                </div>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold tracking-wide ${inv.type === 'sale' ? 'bg-blue-100 text-[#003B6F]' : 'bg-emerald-100 text-emerald-800'}`}>
+                  {inv.type === 'sale' ? 'SALE' : 'PURCHASE'}
+                </span>
+              </div>
+              <form onSubmit={submitInvoice} className="space-y-6 p-5 sm:p-7">
                 {/* ------------------- Top Inputs ------------------- */}
-                <div className="grid sm:grid-cols-3 gap-4">
+                <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-3 sm:p-5">
                   <div>
-                    <label className="text-xs text-gray-500 block mb-1">Type</label>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">Type</label>
                     <select
-                      className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#66B2FF] outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition focus:border-[#0066A3] focus:ring-4 focus:ring-blue-100"
                       value={inv.type}
                       onChange={(e) => {
                         setInv({ ...inv, type: e.target.value, customerName: "", items: [] });
@@ -5018,10 +5027,10 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
                   </div>
 
                   <div>
-                    <label className="text-xs text-gray-500 block mb-1">Date</label>
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">Date</label>
                     <input
                       type="date"
-                      className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#66B2FF] outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition focus:border-[#0066A3] focus:ring-4 focus:ring-blue-100"
                       value={inv.date}
                       onChange={(e) => setInv({ ...inv, date: e.target.value })}
                     />
@@ -5029,14 +5038,14 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
 
                   {/* Customer/Supplier */}
                   <div onBlur={handleCustomerFieldBlur}>
-                    <label className="text-xs text-gray-500 block mb-1">
+                    <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
                       {inv.type === 'sale' ? 'Customer Name' : 'Supplier Name'}
                     </label>
                     {inv.type === 'sale' ? (
                       <div className="relative">
                         <input
                           type="text"
-                          className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#66B2FF] outline-none bg-white"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0066A3] focus:ring-4 focus:ring-blue-100"
                           value={customerSearch}
                           onChange={handleCustomerSearchChange}
                           onFocus={() => setShowCustomerSuggestions(true)}
@@ -5045,11 +5054,11 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
                           required
                         />
                         {showCustomerSuggestions && filteredParties.length > 0 && (
-                          <ul className="absolute z-20 w-full bg-white border rounded-lg mt-1 max-h-48 overflow-y-auto shadow-lg">
+                          <ul className="absolute z-20 mt-2 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
                             {filteredParties.map(c => (
                               <li 
                                 key={c._id} 
-                                className="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm"
+                                className="cursor-pointer px-3 py-2.5 text-sm text-slate-700 transition hover:bg-blue-50"
                                 onMouseDown={() => handleSelectCustomer(c.name)}
                               >
                                 {c.name}
@@ -5060,7 +5069,7 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
                       </div>
                     ) : (
                       <select
-                        className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#66B2FF] outline-none bg-white"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition focus:border-[#0066A3] focus:ring-4 focus:ring-blue-100"
                         value={inv.customerName}
                         onChange={(e) => setInv({ ...inv, customerName: e.target.value })}
                         required
@@ -5077,45 +5086,49 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
                 </div>
 
                 {/* ------------------- Items Table ------------------- */}
-                <div className="rounded-xl border">
-                  <div className="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-t-xl">
-                    <div className="font-medium text-gray-700">Items / Products</div>
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-4 sm:px-5">
+                    <div>
+                      <div className="font-semibold text-slate-800">Items / Products</div>
+                      <p className="mt-0.5 text-xs text-slate-500">Add products and check quantities, tax, and line totals.</p>
+                    </div>
                     <button
                       type="button"
                       onClick={addItem}
-                      className="px-3 py-1.5 text-sm rounded-lg bg-gradient-to-r from-[#003B6F] via-[#0066A3] to-[#66B2FF] text-white hover:opacity-90 transition-opacity"
+                      className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#003B6F] to-[#1684cf] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-blue-200"
                     >
                       + Add Item
                     </button>
                   </div>
                   <div className="overflow-x-auto">
-                    <table className="min-w-full text-left">
-                      <thead className="bg-[#003B6F] text-white text-xs uppercase">
+                    <table className="min-w-[900px] w-full text-left">
+                      <thead className="bg-[#003B6F] text-xs uppercase tracking-wide text-white">
                         <tr>
-                          <th className="px-3 py-2 font-medium">Product</th>
-                          <th className="px-3 py-2 font-medium w-24">Qty</th>
-                          <th className="px-3 py-2 font-medium w-28">{inv.type === 'sale' ? 'Sell Price (₹)' : 'Cost (₹)'}</th> 
-                          {inv.type === 'sale' && <th className="px-3 py-2 font-medium w-24">Disc %</th>} 
-                          <th className="px-3 py-2 font-medium w-24">GST %</th>
-                          <th className="px-3 py-2 font-medium w-32 text-right">Net Amt (₹)</th> 
-                          <th className="px-3 py-2 font-medium w-28 text-right">GST (₹)</th>
-                          <th className="px-3 py-2 font-medium w-32 text-right">Line Total (₹)</th>
-                          <th className="px-3 py-2 font-medium w-20"></th>
+                          <th className="px-3 py-3 font-semibold">Product</th>
+                          <th className="w-24 px-3 py-3 font-semibold">Qty</th>
+                          <th className="w-28 px-3 py-3 font-semibold">{inv.type === 'sale' ? 'Sell Price (₹)' : 'Cost (₹)'}</th> 
+                          {inv.type === 'sale' && <th className="w-24 px-3 py-3 font-semibold">Disc %</th>} 
+                          <th className="w-24 px-3 py-3 font-semibold">GST %</th>
+                          <th className="w-32 px-3 py-3 text-right font-semibold">Net Amt (₹)</th> 
+                          <th className="w-28 px-3 py-3 text-right font-semibold">GST (₹)</th>
+                          <th className="w-32 px-3 py-3 text-right font-semibold">Line Total (₹)</th>
+                          <th className="w-16 px-3 py-3"></th>
                         </tr>
                       </thead>
                       <tbody>
                         {inv.items.length === 0 ? (
                           <tr>
-                            <td className="px-3 py-4 text-gray-500 text-center text-sm" colSpan={inv.type === 'sale' ? 9 : 8}>
-                              No items added yet.
+                            <td className="px-3 py-10 text-center text-sm text-slate-500" colSpan={inv.type === 'sale' ? 9 : 8}>
+                              <span className="mb-1 block font-medium text-slate-700">No items added yet</span>
+                              Use “Add Item” to include products in this invoice.
                             </td>
                           </tr>
                         ) : (
                           inv.items.map((row) => (
-                            <tr key={row.id} className="border-t text-sm hover:bg-gray-50">
-                              <td className="px-3 py-2 align-top">
+                            <tr key={row.id} className="border-t border-slate-100 text-sm transition hover:bg-blue-50/40">
+                              <td className="px-3 py-3 align-top">
                                 <select
-                                  className="border rounded-lg px-2 py-1.5 w-full focus:ring-1 focus:ring-[#66B2FF] outline-none bg-white text-sm"
+                                  className="w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-800 outline-none transition focus:border-[#0066A3] focus:ring-2 focus:ring-blue-100"
                                   value={row.productId}
                                   onChange={(e) => onItemChange(row.id, "productId", e.target.value)}
                                 >
@@ -5127,62 +5140,62 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
                                   ))}
                                 </select>
                                 {inv.type === 'sale' && row.productId && (
-                                  <div className="text-xs text-gray-500 mt-1">
+                                  <div className="mt-1.5 text-xs text-slate-500">
                                     WAC/Cost: ₹ {formatINR(products.find(p => p._id === row.productId)?.unitPrice || 0)}
                                   </div>
                                 )}
                               </td>
-                              <td className="px-3 py-2 align-top">
+                              <td className="px-3 py-3 align-top">
                                 <input
                                   type="number"
                                   min="0.001"
                                   step="any"
-                                  className="border rounded-lg px-2 py-1.5 w-full focus:ring-1 focus:ring-[#66B2FF] outline-none text-sm"
+                                  className="w-full rounded-lg border border-slate-200 px-2 py-2 text-sm outline-none transition focus:border-[#0066A3] focus:ring-2 focus:ring-blue-100"
                                   value={row.qty}
                                   onChange={(e) => onItemChange(row.id, "qty", e.target.value)}
                                 />
                               </td>
-                              <td className="px-3 py-2 align-top">
+                              <td className="px-3 py-3 align-top">
                                 <input
                                   type="number"
                                   step="0.01"
                                   min="0"
-                                  className="border rounded-lg px-2 py-1.5 w-full focus:ring-1 focus:ring-[#66B2FF] outline-none text-sm"
+                                  className="w-full rounded-lg border border-slate-200 px-2 py-2 text-sm outline-none transition focus:border-[#0066A3] focus:ring-2 focus:ring-blue-100"
                                   value={row.price}
                                   onChange={(e) => onItemChange(row.id, "price", e.target.value)}
                                 />
                               </td>
                               {inv.type === 'sale' && ( 
-                                <td className="px-3 py-2 align-top">
+                                <td className="px-3 py-3 align-top">
                                   <input
                                     type="number"
                                     step="0.01"
                                     min="0"
                                     max="100"
-                                    className="border rounded-lg px-2 py-1.5 w-full focus:ring-1 focus:ring-[#66B2FF] outline-none text-sm"
+                                    className="w-full rounded-lg border border-slate-200 px-2 py-2 text-sm outline-none transition focus:border-[#0066A3] focus:ring-2 focus:ring-blue-100"
                                     value={row.discount}
                                     onChange={(e) => onItemChange(row.id, "discount", e.target.value)}
                                   />
                                 </td>
                               )}
-                              <td className="px-3 py-2 align-top">
+                              <td className="px-3 py-3 align-top">
                                 <input
                                   type="number"
                                   step="0.01"
                                   min="0"
-                                  className="border rounded-lg px-2 py-1.5 w-full focus:ring-1 focus:ring-[#66B2FF] outline-none text-sm"
+                                  className="w-full rounded-lg border border-slate-200 px-2 py-2 text-sm outline-none transition focus:border-[#0066A3] focus:ring-2 focus:ring-blue-100"
                                   value={row.gstRate}
                                   onChange={(e) => onItemChange(row.id, "gstRate", e.target.value)}
                                 />
                               </td>
-                              <td className="px-3 py-2 text-right align-top">₹ {formatINR(row.amount)}</td>
-                              <td className="px-3 py-2 text-right align-top">₹ {formatINR(row.gstAmount)}</td>
-                              <td className="px-3 py-2 text-right align-top font-semibold">₹ {formatINR(row.lineTotal)}</td>
-                              <td className="px-3 py-2 text-center align-top">
+                              <td className="px-3 py-3 text-right align-top tabular-nums text-slate-600">₹ {formatINR(row.amount)}</td>
+                              <td className="px-3 py-3 text-right align-top tabular-nums text-slate-600">₹ {formatINR(row.gstAmount)}</td>
+                              <td className="px-3 py-3 text-right align-top font-semibold tabular-nums text-slate-900">₹ {formatINR(row.lineTotal)}</td>
+                              <td className="px-3 py-3 text-center align-top">
                                 <button
                                   type="button"
                                   onClick={() => removeItem(row.id)}
-                                  className="text-red-500 hover:text-red-700 text-xs font-medium"
+                                  className="rounded-lg p-2 text-red-500 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-200"
                                   title="Remove Item"
                                 >
                                   ✕
@@ -5196,39 +5209,40 @@ const Inventory = ({ businessName: businessNameFallback = "SmartDhandha" }) => {
                   </div>
 
                   {/* ------------------- Totals ------------------- */}
-                  <div className="px-4 py-3 grid sm:grid-cols-3 gap-4 border-t">
+                  <div className="grid gap-4 border-t border-slate-200 p-4 sm:grid-cols-3 sm:p-5">
                     <div className="sm:col-span-2">
-                      <label className="text-xs text-gray-500 block mb-1">Notes (Optional)</label>
+                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">Notes (Optional)</label>
                       <input
                         type="text"
                         placeholder="Add any notes here..."
-                        className="w-full border rounded-lg px-3 py-2 focus:ring-1 focus:ring-[#66B2FF] outline-none text-sm"
+                        className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#0066A3] focus:ring-4 focus:ring-blue-100"
                         value={inv.note}
                         onChange={(e) => setInv({ ...inv, note: e.target.value })}
                       />
                     </div>
 
-                    <div className="bg-gray-50 rounded-lg px-4 py-3 space-y-1">
+                    <div className="space-y-2 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/80 p-4 ring-1 ring-slate-100">
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Sub Total:</span>
-                        <span className="font-semibold">₹ {formatINR(totalsInvoice.subtotal)}</span>
+                        <span className="text-slate-600">Sub Total</span>
+                        <span className="font-semibold tabular-nums text-slate-900">₹ {formatINR(totalsInvoice.subtotal)}</span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Total GST:</span>
-                        <span className="font-semibold">₹ {formatINR(totalsInvoice.totalGST)}</span>
+                        <span className="text-slate-600">Total GST</span>
+                        <span className="font-semibold tabular-nums text-slate-900">₹ {formatINR(totalsInvoice.totalGST)}</span>
                       </div>
-                      <div className="flex justify-between text-base mt-2 pt-2 border-t border-gray-200">
-                        <span className="font-bold text-[#0066A3]">Grand Total:</span>
-                        <span className="font-bold text-[#0066A3]">₹ {formatINR(totalsInvoice.totalGrand)}</span>
+                      <div className="mt-3 flex justify-between gap-3 border-t border-blue-100 pt-3 text-base">
+                        <span className="font-bold text-[#003B6F]">Grand Total</span>
+                        <span className="font-bold tabular-nums text-[#0066A3]">₹ {formatINR(totalsInvoice.totalGrand)}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end pt-4">
+                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-slate-500">Stock and cost values update after the invoice is saved.</p>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#003B6F] via-[#0066A3] to-[#66B2FF] text-white shadow hover:opacity-90 transition-opacity font-semibold"
+                    className="w-full rounded-xl bg-gradient-to-r from-[#003B6F] to-[#1684cf] px-7 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-110 focus:outline-none focus:ring-4 focus:ring-blue-200 sm:w-auto"
                   >
                     Save {inv.type === 'sale' ? 'Invoice' : 'Purchase Bill'}
                   </button>

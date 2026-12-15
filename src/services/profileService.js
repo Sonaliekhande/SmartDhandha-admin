@@ -1,20 +1,4 @@
-import axios from "axios";
-
-// Create an axios instance
-const API = axios.create({
-  baseURL: "https://smart-dhandha-backend.onrender.com/api",
-      // baseURL: "http://localhost:5000/api",
-});
-
-// --- Axios Interceptor ---
-// This function will automatically attach the auth token to EVERY request
-API.interceptors.request.use((req) => {
-  const token = localStorage.getItem("authToken"); // Make sure this key matches where you store the token
-  if (token) {
-    req.headers.Authorization = `Bearer ${token}`;
-  }
-  return req;
-});
+import { apiClient } from "../lib/apiClient";
 
 // --- Profile Functions ---
 
@@ -24,7 +8,7 @@ API.interceptors.request.use((req) => {
 export const getProfile = async () => {
   try {
     console.log("Fetching profile from backend with axios...");
-    const { data } = await API.get("/profile");
+    const { data } = await apiClient.get("/profile");
     return data;
   } catch (error) {
     console.error("Error fetching profile:", error.response?.data || error.message);
@@ -39,7 +23,7 @@ export const getProfile = async () => {
 export const updateProfile = async (formData) => {
   try {
     console.log("Updating profile on backend...");
-    const { data } = await API.put("/profile", formData, {
+    const { data } = await apiClient.put("/profile", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -56,9 +40,13 @@ export const updateProfile = async (formData) => {
  */
 export const triggerBackup = async () => {
   try {
-    console.log("Triggering backup on backend at /api/profile/backup...");
-    const { data } = await API.post("/profile/backup");
-    return data;
+    const response = await apiClient.post("/profile/backup", null, {
+      responseType: "blob",
+    });
+    return {
+      blob: response.data,
+      lastBackup: response.headers["x-backup-completed-at"] || new Date().toISOString(),
+    };
   } catch (error) {
     console.error("Error triggering backup:", error.response?.data || error.message);
     throw error.response?.data || error;
@@ -73,7 +61,7 @@ export const triggerBackup = async () => {
  */
 export const getDashboardStats = async () => {
   try {
-    const { data } = await API.get("/dashboard/stats");
+    const { data } = await apiClient.get("/dashboard/stats");
     return data;
   } catch (error) {
     console.error("Error fetching dashboard stats:", error.response?.data || error.message);
@@ -86,7 +74,7 @@ export const getDashboardStats = async () => {
  */
 export const getSalesChartData = async () => {
   try {
-    const { data } = await API.get("/dashboard/sales-chart");
+    const { data } = await apiClient.get("/dashboard/sales-chart");
     return data;
   } catch (error) {
     console.error("Error fetching sales chart data:", error.response?.data || error.message);
@@ -99,7 +87,7 @@ export const getSalesChartData = async () => {
  */
 export const getRecentActivity = async () => {
   try {
-    const { data } = await API.get("/dashboard/recent-activity");
+    const { data } = await apiClient.get("/dashboard/recent-activity");
     return data;
   } catch (error) {
     console.error("Error fetching recent activity:", error.response?.data || error.message);
@@ -112,7 +100,7 @@ export const getRecentActivity = async () => {
  */
 export const getLowStockItems = async () => {
   try {
-    const { data } = await API.get("/dashboard/low-stock");
+    const { data } = await apiClient.get("/dashboard/low-stock");
     return data;
   } catch (error) {
     console.error("Error fetching low stock items:", error.response?.data || error.message);
@@ -127,7 +115,7 @@ export const getLowStockItems = async () => {
  */
 export const getOverdueInvoices = async () => {
     try {
-        const { data } = await API.get('/dashboard/overdue-invoices');
+        const { data } = await apiClient.get('/dashboard/overdue-invoices');
         return data;
     } catch (error) {
         console.error("Error fetching overdue invoices:", error.response?.data || error.message);
@@ -140,7 +128,7 @@ export const getOverdueInvoices = async () => {
  */
 export const getTopSellingProducts = async () => {
     try {
-        const { data } = await API.get('/dashboard/top-selling-products');
+        const { data } = await apiClient.get('/dashboard/top-selling-products');
         return data;
     } catch (error) {
         console.error("Error fetching top selling products:", error.response?.data || error.message);
@@ -153,7 +141,7 @@ export const getTopSellingProducts = async () => {
  */
 export const getIncomeVsExpenseChartData = async () => {
     try {
-        const { data } = await API.get('/dashboard/income-expense-chart');
+        const { data } = await apiClient.get('/dashboard/income-expense-chart');
         return data;
     } catch (error) {
         console.error("Error fetching income/expense chart data:", error.response?.data || error.message);

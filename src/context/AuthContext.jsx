@@ -1,6 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import axios from 'axios';
-// Assuming authService.js has getToken and logoutUser
+import { apiClient, refreshSession, setToken } from '../lib/apiClient';
 import { getToken, logoutUser as logoutFromService } from '../services/authService'; 
 
 const AuthContext = createContext(null);
@@ -10,37 +9,42 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true); 
 
     useEffect(() => {
-        const verifyUser = async () => {
-            const token = getToken(); 
-            if (token) {
-                axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-                try {
-                    // --- THIS IS THE FIX ---
-                    // It must point to your local server for local testing
-                    const { data } = await axios.get('http://localhost:5000/api/profile');
-                    setUser(data); 
-                } catch (error) {
-                    console.error("Token verification failed:", error);
-                    logoutFromService(); 
-                    setUser(null);
-                }
+        let active = true;
+        localStorage.removeItem("authToken");
+        const expired = () => setUser(null);
+        window.addEventListener("session-ended", expired);
+        const onStorage = event => {
+            if (event.key === "sdSession" && !event.newValue) {
+                setToken(null);
+                expired();
             }
-            setLoading(false);
+        };
+        window.addEventListener("storage", onStorage);
+        const verifyUser = async () => {
+            try {
+                if (!localStorage.getItem("sdSession")) return;
+                if (!getToken()) await refreshSession();
+                if (active && getToken()) {
+                    const { data } = await apiClient.get("/profile");
+                    if (active && getToken()) setUser(data);
+                }
+            } catch {
+                if (active) setUser(null);
+            } finally {
+                if (active) setLoading(false);
+            }
         };
         verifyUser();
+        return () => {
+            active = false;
+            window.removeEventListener("session-ended", expired);
+            window.removeEventListener("storage", onStorage);
+        };
     }, []);
 
-    // Function to be called from the Login/Register page
-    const login = (userData, token) => {
-        // authService should handle token storage (e.g., localStorage)
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        setUser(userData);
-    };
-
-    // Function to clear user state and token
+    const login = userData => setUser(userData);
     const logout = () => {
-        logoutFromService(); 
-        delete axios.defaults.headers.common['Authorization'];
+        logoutFromService().catch(() => console.warn("Server logout unavailable"));
         setUser(null);
     };
 

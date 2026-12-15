@@ -1,0 +1,48 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test Chromium, Firefox and WebKit
+        shell: bash
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ci-browser/results.xml
+        run: |
+          mkdir -p ci-browser
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" > ci-browser/revision.txt
+          npm run test:browser -- --reporter=list,junit --forbid-only
+          test -s ci-browser/results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence-${{ github.sha }}
+          path: |
+            ci-browser/
+            test-results/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Validate deployment API URL
+        run: node -e "const u = new URL(process.env.VITE_API_BASE_URL); if(u.protocol !== 'https:' || !/\/api\/?$/.test(u.pathname) || u.username || u.password || u.search || u.hash) process.exit(1)"
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      - run: npm run build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-${{ github.sha }}
+          path: |
+            dist/
+            vercel.json
+          retention-days: 30

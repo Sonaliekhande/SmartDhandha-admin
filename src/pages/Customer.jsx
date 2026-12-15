@@ -235,7 +235,7 @@ const Customers = ({ businessName = "SmartDhandha" }) => {
     };
 
     const handleDelete = async (customerId) => {
-        if (window.confirm("Are you sure? This may fail if the customer is linked to existing invoices.")) {
+        if (window.confirm("Delete this customer? Deletion is blocked when sale invoices or ledger transactions exist; financial history is preserved.")) {
             try {
                 await deleteItem('inventory/customers', customerId);
                 toast.success("Customer deleted successfully! 🗑️");

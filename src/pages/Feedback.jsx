@@ -1,36 +1,33 @@
 import React, { useState } from "react";
+import { apiClient } from "../lib/apiClient";
 
 const Feedback = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
 
     const data = {
       name: e.target.name.value.trim(),
+      website: e.target.website.value,
       email: e.target.email.value.trim(),
       mobile: e.target.mobile.value.trim(),
       feedback: e.target.feedback.value.trim(),
     };
 
     try {
-      // const res = await fetch("http://localhost:5000/api/feedback", {
-      const res = await fetch("https://smartdhandha-backend-1.onrender.com/api/feedback", {
-
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      if (res.ok) {
-        setSubmitted(true);
-        e.target.reset();
-        setTimeout(() => setSubmitted(false), 3000);
-      } else {
-        console.error("Failed to submit feedback");
-      }
+      await apiClient.post("/feedback", data);
+      setSubmitted(true);
+      e.target.reset();
+      setTimeout(() => setSubmitted(false), 3000);
     } catch (err) {
-      console.error("Error submitting feedback:", err);
+      setError(err.response?.data?.message || "Unable to submit your feedback. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -41,12 +38,13 @@ const Feedback = () => {
         <p className="text-gray-500 text-center mt-1">Feedback</p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <input hidden name="website" tabIndex={-1} autoComplete="off" />
           {/* Name */}
           <div>
             <label className="block text-sm font-medium text-gray-700">Full Name</label>
             <input
               type="text"
-              name="name"
+              name="name" maxLength={100}
               placeholder="Enter your full name"
               required
               className="mt-1 w-full border rounded-lg p-2.5 focus:border-[#0173AE] focus:ring-[#0173AE]"
@@ -58,7 +56,7 @@ const Feedback = () => {
             <label className="block text-sm font-medium text-gray-700">Email</label>
             <input
               type="email"
-              name="email"
+              name="email" maxLength={254}
               placeholder="Enter your email"
               required
               className="mt-1 w-full border rounded-lg p-2.5 focus:border-[#0173AE] focus:ring-[#0173AE]"
@@ -70,7 +68,7 @@ const Feedback = () => {
             <label className="block text-sm font-medium text-gray-700">Mobile Number</label>
             <input
               type="tel"
-              name="mobile"
+              name="mobile" maxLength={20}
               placeholder="Enter your mobile number (optional)"
               className="mt-1 w-full border rounded-lg p-2.5 focus:border-[#0173AE] focus:ring-[#0173AE]"
             />
@@ -80,7 +78,7 @@ const Feedback = () => {
           <div>
             <label className="block text-sm font-medium text-gray-700">Feedback</label>
             <textarea
-              name="feedback"
+              name="feedback" maxLength={2000}
               placeholder="Share your feedback..."
               required
               rows={4}
@@ -91,14 +89,20 @@ const Feedback = () => {
           {/* Submit */}
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-[#00264B] via-[#0173AE] to-[#66C6E6] text-white font-semibold py-2.5 rounded-lg shadow hover:opacity-90 transition"
+            disabled={submitting}
+            className="w-full bg-gradient-to-r from-[#00264B] via-[#0173AE] to-[#66C6E6] text-white font-semibold py-2.5 rounded-lg shadow hover:opacity-90 transition disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Submit
+            {submitting ? "Submitting..." : "Submit"}
           </button>
 
           {submitted && (
             <p className="text-center text-green-600 font-medium mt-2">
               Feedback submitted successfully!
+            </p>
+          )}
+          {error && (
+            <p className="text-center text-red-600 font-medium mt-2">
+              {error}
             </p>
           )}
         </form>

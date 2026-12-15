@@ -1166,6 +1166,7 @@ import {
     sendWhatsappReminder,
     sendWhatsappOffer
 } from "../services/ledgerService";
+import { calculateLedgerTotals } from "../utils/ledgerCalculations";
 
 /* ---------------------- helpers ---------------------- */
 const nowISOForInput = () => {
@@ -1185,6 +1186,7 @@ const Ledger = () => {
     const [reminders, setReminders] = useState([]);
     const [selectedCustomerId, setSelectedCustomerId] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [dataError, setDataError] = useState("");
 
     const fetchData = async () => {
         try {
@@ -1198,9 +1200,12 @@ const Ledger = () => {
             setCustomers(customersData);
             setTransactions(transactionsData);
             setReminders(remindersData);
+            setDataError("");
         } catch (err) {
             console.error("Failed to fetch initial data:", err);
-            toast.error("Failed to load data. Please try again later.");
+            const message = err?.message || "Failed to load ledger data. Please try again.";
+            setDataError(message);
+            toast.error(message);
         } finally {
             setLoading(false);
         }
@@ -1225,28 +1230,8 @@ const Ledger = () => {
         [transactions, selectedCustomerId]
     );
 
-    const balance = useMemo(
-        () =>
-            transactionsToDisplay.reduce(
-                (acc, t) => acc + (t.type === "credit" ? Number(t.amount) : -Number(t.amount)),
-                0
-            ),
-        [transactionsToDisplay]
-    );
-
-    const totalCredit = useMemo(
-        () =>
-            transactionsToDisplay
-                .filter(t => t.type === 'credit')
-                .reduce((acc, t) => acc + Number(t.amount), 0),
-        [transactionsToDisplay]
-    );
-
-    const totalDebit = useMemo(
-        () =>
-            transactionsToDisplay
-                .filter(t => t.type === 'debit')
-                .reduce((acc, t) => acc + Number(t.amount), 0),
+    const { balance, totalCredit, totalDebit } = useMemo(
+        () => calculateLedgerTotals(transactionsToDisplay),
         [transactionsToDisplay]
     );
 
@@ -1350,7 +1335,7 @@ const Ledger = () => {
     };
 
     const deleteCustomer = async (id) => {
-        if (window.confirm("Are you sure you want to delete this customer and all associated data?")) {
+        if (window.confirm("Delete this customer? Customers with ledger transactions cannot be deleted, and transaction history is never removed.")) {
             try {
                 await deleteItem("customers", id);
                 await fetchData(); // Full fetch is needed as this affects customers, transactions, and reminders
@@ -1361,7 +1346,7 @@ const Ledger = () => {
                 setShowDetailsModal(false);
             } catch (error) {
                 console.error("Failed to delete customer:", error);
-                toast.error("Failed to delete customer.");
+                toast.error(error?.message || "Failed to delete customer.");
             }
         }
     };
@@ -1378,8 +1363,12 @@ const Ledger = () => {
             return;
         }
         const amt = Number(txForm.amount);
-        if (!amt || amt <= 0) {
+        if (!Number.isFinite(amt) || amt <= 0) {
             toast.warn("Please enter a valid amount.");
+            return;
+        }
+        if (!txForm.date || Number.isNaN(Date.parse(txForm.date))) {
+            toast.warn("Please enter a valid transaction date.");
             return;
         }
         try {
@@ -1533,7 +1522,7 @@ const Ledger = () => {
             list = list.filter((t) => t.type === txTypeFilter);
         }
 
-        if (!term) return list.sort((a, b) => new Date(b.date) - new Date(a.date));
+        if (!term) return [...list].sort((a, b) => new Date(b.date) - new Date(a.date));
 
         return list.filter((t) => {
             const customerName = !selectedCustomerId ? (customers.find(c => c._id === t.customerId)?.name || '').toLowerCase() : '';
@@ -1774,6 +1763,11 @@ const Ledger = () => {
                 <div className="space-y-6 lg:col-span-1">
                     {/* Select Customer */}
                     <div className="bg-white rounded-2xl shadow p-5">
+                        {dataError && (
+                            <div role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                                {dataError}
+                            </div>
+                        )}
                         <div className="flex items-center justify-between mb-3">
                             <h2 className="font-semibold text-gray-800">Customer</h2>
                             <button
@@ -1786,6 +1780,7 @@ const Ledger = () => {
                         <select
                             value={selectedCustomerId || ""}
                             onChange={(e) => setSelectedCustomerId(e.target.value)}
+                            disabled={customers.length === 0}
                             className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#66B2FF] outline-none"
                         >
                             <option value="">— All Customers —</option>
@@ -1795,6 +1790,9 @@ const Ledger = () => {
                                 </option>
                             ))}
                         </select>
+                        {customers.length === 0 && (
+                            <p className="mt-2 text-sm text-gray-500">No customers are available. Add a customer to get started.</p>
+                        )}
                         {selectedCustomer && (
                             <div className="mt-3 text-sm text-gray-600">
                                 <div>{selectedCustomer.email}</div>
@@ -2055,13 +2053,13 @@ const Ledger = () => {
                     <div>
                         <h2 className="text-lg font-semibold text-gray-800 mb-4">All Customers</h2>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {customers.length === 0 && (
+                                <p className="text-sm text-gray-500">No customers are available.</p>
+                            )}
                             {customers.map((c) => {
                                 // FIXED: Calculate balance for each customer using ALL transactions
                                 const customerTransactions = transactions.filter(t => t.customerId === c._id);
-                                const customerBalance = customerTransactions.reduce(
-                                    (acc, t) => acc + (t.type === "credit" ? Number(t.amount) : -Number(t.amount)),
-                                    0
-                                );
+                                const { balance: customerBalance } = calculateLedgerTotals(customerTransactions);
                                 
                                 const balLabel = customerBalance >= 0 ? "Aapko Milenge" : "Aap Denge";
                                 const balCls = customerBalance >= 0 ? "text-green-600" : "text-red-600";

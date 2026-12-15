@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import EmployeeForm from "../components/EmployeeForm";
+import { useAuth } from '../context/AuthContext';
 import * as profileService from "../services/profileService"; 
 import {
     UserCircleIcon, CreditCardIcon, CloudArrowUpIcon,
@@ -80,6 +83,8 @@ const ImageModal = ({ src, onClose }) => (
 
 
 const Profile = () => {
+    const navigate = useNavigate();
+    const { logout, user } = useAuth();
     // --- State Management ---
     const [activeSetting, setActiveSetting] = useState('account');
     const [userData, setUserData] = useState(null);
@@ -133,6 +138,11 @@ const Profile = () => {
     const handleImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
+            if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+                e.target.value = "";
+                setNotification({ message: "Choose a JPEG or PNG up to 2 MB.", type: "error" });
+                return;
+            }
             setProfileImageFile(file);
             setProfileImagePreview(URL.createObjectURL(file));
         }
@@ -181,8 +191,16 @@ const Profile = () => {
         clearNotification();
         try {
             const backupResponse = await profileService.triggerBackup();
+            const downloadUrl = URL.createObjectURL(backupResponse.blob);
+            const downloadLink = document.createElement("a");
+            downloadLink.href = downloadUrl;
+            downloadLink.download = `smartdhanda-business-export-${new Date(backupResponse.lastBackup).toISOString().replace(/[:.]/g, "-")}.json`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            downloadLink.remove();
+            URL.revokeObjectURL(downloadUrl);
             setUserData(prevData => ({ ...prevData, lastBackup: backupResponse.lastBackup }));
-            setNotification({ message: backupResponse.message || 'Backup completed!', type: 'success' });
+            setNotification({ message: 'Business data export downloaded successfully!', type: 'success' });
         } catch (err) {
             setNotification({ message: err.message || 'Backup failed.', type: 'error' });
         } finally {
@@ -191,11 +209,8 @@ const Profile = () => {
     };
 
     const handleLogout = () => {
-        setNotification({ message: 'Logging out (simulated)...', type: 'error' });
-        setTimeout(() => {
-            console.log("Simulated Logout complete.");
-            setNotification({ message: 'Logged out successfully!', type: 'success' });
-        }, 1000);
+        logout();
+        navigate('/login', { replace: true });
     };
 
 
@@ -249,7 +264,7 @@ const Profile = () => {
     const renderBackupInfo = () => (
         <div>
             <h2 className="text-2xl font-bold text-gray-800 border-b pb-3">Data & Backup Management</h2>
-            <p className="mt-4 text-gray-600">Your application data is regularly synchronized with the cloud. Trigger a manual backup if needed.</p>
+            <p className="mt-4 text-gray-600">Download a JSON export containing your profile, ledger, inventory, and visitor data. This export is tenant-scoped and does not include another user's records.</p>
             <div className="mt-8 bg-gray-50 p-6 rounded-xl shadow-inner">
                 <p className="text-sm text-gray-500">Last Successful Backup</p>
                 <p className="text-md font-bold text-gray-700 mt-1">
@@ -262,7 +277,7 @@ const Profile = () => {
                     disabled={isSubmitting} 
                     className="px-6 py-3 text-base font-semibold bg-[#00264B] text-white rounded-xl shadow-md hover:opacity-90 disabled:bg-gray-400 transition"
                 >
-                    {isSubmitting ? 'Backing up data...' : 'Trigger Manual Backup'}
+                    {isSubmitting ? 'Preparing export...' : 'Download Business Data Export'}
                 </button>
             </div>
         </div>
@@ -289,7 +304,7 @@ const Profile = () => {
                         <button type="button" onClick={() => fileInputRef.current.click()} className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg border border-gray-200 hover:bg-gray-100 transition">
                             <CameraIcon className="h-5 w-5 text-gray-600"/>
                         </button>
-                        <input type="file" ref={fileInputRef} onChange={handleImageChange} className="hidden" accept="image/*"/>
+                        <input type="file" ref={fileInputRef} onChange={handleImageChange} className="hidden" accept="image/jpeg,image/png"/>
                     </div>
                     <div>
                         <p className="text-lg font-semibold text-gray-800">{fullName}</p>
@@ -459,16 +474,16 @@ const Profile = () => {
             )}
 
             {/* --- Sidebar (Navigation) --- */}
-            <aside className={`
+            <aside id="settings-nav" className={`
                 w-80 bg-white border-r shadow-lg flex-shrink-0 flex flex-col p-6
                 md:relative md:translate-x-0 md:z-0
                 fixed inset-y-0 left-0 z-50 transition-transform duration-300 ease-in-out
-                ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} 
+                ${isSidebarOpen ? 'translate-x-0' : 'invisible md:visible -translate-x-full'}
             `}>
                 {/* 💎 NEW: Mobile Close Button (inside sidebar) */}
                 <div className="flex justify-between items-center mb-8 p-4 border-b pb-5">
                     <h1 className="text-2xl font-extrabold text-[#00264B]">Settings</h1>
-                    <button onClick={() => setIsSidebarOpen(false)} className="md:hidden text-gray-500 hover:text-gray-900 transition">
+                    <button aria-label="Close settings" onClick={() => setIsSidebarOpen(false)} className="md:hidden text-gray-500 hover:text-gray-900 transition">
                         <XMarkIcon className="h-7 w-7" />
                     </button>
                 </div>
@@ -546,11 +561,11 @@ const Profile = () => {
             </aside>
             
             {/* --- Main Content Area --- */}
-            <main className="flex-1 p-4 sm:p-6 lg:p-10 bg-gray-50 overflow-y-auto">
+            <div className="flex-1 p-4 sm:p-6 lg:p-10 bg-gray-50 overflow-y-auto">
                 {/* 💎 NEW: Mobile Hamburger Button (top of main content) */}
                 <div className="md:hidden mb-4">
                     <button
-                        onClick={() => setIsSidebarOpen(true)}
+                        aria-label="Open settings" aria-expanded={isSidebarOpen} aria-controls="settings-nav" onClick={() => setIsSidebarOpen(true)}
                         className="p-2 border border-gray-300 rounded-md bg-white text-gray-600 hover:bg-gray-100 transition"
                     >
                         <FiMenu className="h-6 w-6" />
@@ -566,8 +581,9 @@ const Profile = () => {
                         </div>
                     )}
                     {renderContent()}
+                    {user?.role === 'user' && activeSetting === 'account' && <EmployeeForm />}
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

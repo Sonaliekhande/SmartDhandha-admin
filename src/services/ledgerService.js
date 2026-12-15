@@ -1,21 +1,4 @@
-import axios from 'axios';
-
-// Create an axios instance specifically for ledger routes
-const API = axios.create({
-  baseURL: 'https://smart-dhandha-backend.onrender.com/api/ledger', 
-      // baseURL: "http://localhost:5000/api/ledger",
-
-});
-
-// === IMPORTANT: Add the Interceptor ===
-// This function attaches the token to every request made with this API instance
-API.interceptors.request.use((req) => {
-  const token = localStorage.getItem('authToken'); // Ensure this matches the key used in authService.js
-  if (token) {
-    req.headers.Authorization = `Bearer ${token}`;
-  }
-  return req;
-});
+import { apiClient } from "../lib/apiClient";
 
 /**
  * Generic GET function for ledger endpoints
@@ -23,7 +6,7 @@ API.interceptors.request.use((req) => {
  */
 export const get = async (endpoint) => {
   try {
-    const { data } = await API.get(`/${endpoint}`);
+    const { data } = await apiClient.get(`/ledger/${endpoint}`);
     return data;
   } catch (error) {
     throw error.response?.data || error;
@@ -37,7 +20,7 @@ export const get = async (endpoint) => {
  */
 export const post = async (endpoint, bodyData) => {
   try {
-    const { data } = await API.post(`/${endpoint}`, bodyData);
+    const { data } = await apiClient.post(`/ledger/${endpoint}`, bodyData);
     return data;
   } catch (error) {
     throw error.response?.data || error;
@@ -55,7 +38,7 @@ export const put = async (endpoint, bodyData) => {
   }
   const { _id, ...updateData } = bodyData; // Use _id which is standard for MongoDB/Mongoose
   try {
-    const { data } = await API.put(`/${endpoint}/${_id}`, updateData);
+    const { data } = await apiClient.put(`/ledger/${endpoint}/${_id}`, updateData);
     return data;
   } catch (error) {
     throw error.response?.data || error;
@@ -70,7 +53,7 @@ export const put = async (endpoint, bodyData) => {
  */
 export const deleteItem = async (endpoint, id) => {
   try {
-    const { data } = await API.delete(`/${endpoint}/${id}`);
+    const { data } = await apiClient.delete(`/ledger/${endpoint}/${id}`);
     return data;
   } catch (error) {
     throw error.response?.data || error;

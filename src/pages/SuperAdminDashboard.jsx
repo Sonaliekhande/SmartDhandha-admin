@@ -119,7 +119,7 @@ const SuperAdminDashboard = () => {
   };
 
   const handleDelete = async (userId) => {
-    if (window.confirm('Are you sure you want to permanently delete this user? This cannot be undone.')) {
+    if (window.confirm('Are you sure you want to permanently delete this user and all records owned by this account? This cannot be undone.')) {
       try {
         await deleteUser(userId);
         fetchData(); 
@@ -287,6 +287,8 @@ export const SuperAdminSettings = () => {
                             <input
                                 type="password"
                                 id="password"
+                                minLength={12}
+                                pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{12,}"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Enter new password"

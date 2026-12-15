@@ -79,7 +79,7 @@ const Navbar = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle Menu"
+              aria-label="Toggle Menu" aria-expanded={isMenuOpen} aria-controls={isMenuOpen ? "home-menu" : undefined}
             >
               {isMenuOpen ? (
                 <FaTimes className="w-6 h-6 text-gray-700" />
@@ -92,7 +92,7 @@ const Navbar = () => {
 
         {/* Mobile Menu Dropdown */}
         {isMenuOpen && (
-          <div className="md:hidden mt-4">
+          <div id="home-menu" className="md:hidden mt-4">
             <div className="flex flex-col items-center space-y-4">{navLinks}</div>
           </div>
         )}

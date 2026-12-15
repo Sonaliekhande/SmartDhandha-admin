@@ -24,9 +24,6 @@ const ForgotPassword = () => {
       const res = await forgotPassword(email);
       setMessage(res.message || "OTP sent successfully");
 
-      // Auto-fill OTP if backend sends it (for dev/testing)
-      if (res.otp) setOtp(res.otp);
-
       setStep(2);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to send OTP");
@@ -124,6 +121,8 @@ const ForgotPassword = () => {
             <input
               type="password"
               required
+              minLength={12}
+              pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{12,}"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full px-4 py-2 border rounded-lg mb-4 focus:ring-2 focus:ring-blue-400"

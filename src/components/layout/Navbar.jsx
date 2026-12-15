@@ -132,6 +132,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { FiGrid, FiPackage, FiBookOpen, FiUsers, FiUserCheck, FiBarChart2, FiUser, FiLogOut, FiChevronDown } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import * as profileService from "../../services/profileService";  // ✅ Import profile service
+import { useAuth } from "../../context/AuthContext";
 
 const getInitials = (name) => {
     if (!name) return 'U';
@@ -142,6 +143,7 @@ const getInitials = (name) => {
 
 const Navbar = () => {
     const navigate = useNavigate();
+    const { logout } = useAuth();
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const dropdownRef = useRef(null);
 
@@ -178,9 +180,10 @@ const Navbar = () => {
     }, []);
 
     const handleLogout = () => {
-        localStorage.removeItem("authToken"); // optional logout
-        toast.info("Logging you out...");
-        setTimeout(() => navigate('/login'), 1500);
+        setDropdownOpen(false);
+        logout();
+        toast.success("Logged out successfully");
+        navigate('/login', { replace: true });
     };
 
     const navItems = [
@@ -200,7 +203,7 @@ const Navbar = () => {
     const placeholderAvatar = `https://placehold.co/40x40/cccccc/333333?text=${getInitials(userName)}`;
 
     return (
-        <nav className="bg-white h-full flex flex-col">
+        <nav aria-label="Business" className="bg-white h-full flex flex-col">
 
             {/* Business Name */}
             <div className="p-4 border-b border-gray-200">
@@ -228,11 +231,19 @@ const Navbar = () => {
 
             {/* User Profile */}
             <div className="p-4 border-t border-gray-200">
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative" onKeyDown={event => {
+                    if (dropdownOpen && event.key === "Escape") {
+                        event.preventDefault();
+                        setDropdownOpen(false);
+                        dropdownRef.current.querySelector("button").focus();
+                    }
+                }} ref={dropdownRef}>
                     <button
+                        aria-expanded={dropdownOpen}
                         onClick={() => setDropdownOpen(!dropdownOpen)}
                         className="flex items-center gap-3 w-full text-left"
                     >
+                        <span className="sr-only">Account menu</span>
                         {avatar ? (
                             <img
                                 src={avatar}

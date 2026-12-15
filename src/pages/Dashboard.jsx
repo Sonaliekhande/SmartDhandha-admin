@@ -226,7 +226,7 @@ const Dashboard = () => {
                     {/* KPIs - 3x2 Grid (Using 's' for safer access to stats) */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <KPICard title="Sales Today" value={`₹ ${formatINR(s.salesToday)}`} icon={<FiTrendingUp className="h-7 w-7 text-green-600" />} colorClass="bg-green-100" />
-                        <KPICard title="Gross Profit Today" value={`₹ ${formatINR(s.profitToday)}`} icon={<FiTarget className="h-7 w-7 text-indigo-600" />} colorClass="bg-indigo-100" />
+                        <KPICard title="Gross Profit Today" value={s.profitToday == null ? "Unavailable" : `₹ ${formatINR(s.profitToday)}`} icon={<FiTarget className="h-7 w-7 text-indigo-600" />} colorClass="bg-indigo-100" />
                         <KPICard title="Total Receivables" value={`₹ ${formatINR(s.totalReceivables)}`} icon={<FiDollarSign className="h-7 w-7 text-blue-600" />} colorClass="bg-blue-100" />
                         <KPICard title="Expenses (Month)" value={`₹ ${formatINR(s.expensesThisMonth)}`} icon={<FiTrendingDown className="h-7 w-7 text-orange-600" />} colorClass="bg-orange-100" />
                         <KPICard title="Inventory Value" value={`₹ ${formatINR(s.inventoryValue)}`} icon={<FiArchive className="h-7 w-7 text-teal-600" />} colorClass="bg-teal-100" />

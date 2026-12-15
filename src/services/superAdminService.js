@@ -1,32 +1,10 @@
-import axios from 'axios';
-
-// --- THIS IS THE FIX ---
-// We get the token directly from "authToken", just like your authService does.
-const getToken = () => {
-  return localStorage.getItem('authToken'); 
-}
-
-// Create an Axios instance for your API
-// const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-// const API_URL = 'https://smartbusiness-rr4o.onrender.com/api/superadmin'; 
-// const API_URL = 'http://localhost:5000/api/superadmin'; 
-const API_URL= "https://smart-dhandha-backend.onrender.com/api/superadmin";
-
-const getAuthHeaders = () => {
-  const token = getToken(); // This will now find the correct token
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  };
-};
+import { apiClient } from "../lib/apiClient";
 
 /**
  * Fetches the system-wide stats from the backend
  */
 export const getSystemStats = async () => {
-  // We use the base API_URL and the correct endpoint
-  const response = await axios.get(`${API_URL}/stats`, getAuthHeaders());
+  const response = await apiClient.get("/superadmin/stats");
   return response.data;
 };
 
@@ -34,7 +12,7 @@ export const getSystemStats = async () => {
  * Fetches all users from the backend
  */
 export const getAllUsers = async () => {
-  const response = await axios.get(`${API_URL}/users`, getAuthHeaders());
+  const response = await apiClient.get("/superadmin/users");
   return response.data;
 };
 
@@ -42,12 +20,12 @@ export const getAllUsers = async () => {
  * Deletes a user by ID
  */
 export const deleteUser = async (userId) => {
-  const response = await axios.delete(`${API_URL}/users/${userId}`, getAuthHeaders());
+  const response = await apiClient.delete(`/superadmin/users/${userId}`);
   return response.data;
 };
 
 export const approveUser = async (userId) => {
-  const response = await axios.patch(`${API_URL}/users/${userId}/approve`, {}, getAuthHeaders());
+  const response = await apiClient.patch(`/superadmin/users/${userId}/approve`, {});
   return response.data;
 };
 
@@ -55,8 +33,7 @@ export const approveUser = async (userId) => {
  * Updates the superadmin's own settings
  */
 export const updateMySettings = async (settingsData) => {
-  // settingsData will be an object like { mobile, password }
-  const response = await axios.patch(`${API_URL}/settings`, settingsData, getAuthHeaders());
+  const response = await apiClient.patch("/superadmin/settings", settingsData);
   return response.data;
 };
 // Bundle all functions into a single service object

@@ -1,27 +1,15 @@
-import axios from 'axios';
+import { apiClient } from "../lib/apiClient";
 
-
-const API = axios.create({
-  baseURL: 'https://smart-dhandha-backend.onrender.com/api', 
-      // baseURL: "http://localhost:5000/api", 
-
-});
-
-
-API.interceptors.request.use((req) => {
-  const token = localStorage.getItem('authToken'); 
-  if (token) {
-    req.headers.Authorization = `Bearer ${token}`;
-  }
-  return req;
-});
+const createIdempotencyKey = () =>
+  globalThis.crypto?.randomUUID?.() ||
+  `${Date.now()}-${Math.random().toString(36).slice(2, 18)}`;
 
 /**
  * Generic GET function
  * @param {string} endpoint 
  */
 export const get = async (endpoint) => {
-  const { data } = await API.get(`/${endpoint}`);
+  const { data } = await apiClient.get(`/${endpoint}`);
   return data;
 };
 
@@ -31,7 +19,7 @@ export const get = async (endpoint) => {
  * @param {object} bodyData - The data object to send in the request body
  */
 export const post = async (endpoint, bodyData) => {
-  const { data } = await API.post(`/${endpoint}`, bodyData);
+  const { data } = await apiClient.post(`/${endpoint}`, bodyData);
   return data;
 };
 
@@ -45,7 +33,7 @@ export const put = async (endpoint, bodyData) => {
         throw new Error("ID is required for PUT requests in bodyData");
     }
     const { id, ...updateData } = bodyData;
-    const { data } = await API.put(`/${endpoint}/${id}`, updateData);
+    const { data } = await apiClient.put(`/${endpoint}/${id}`, updateData);
     return data;
 };
 
@@ -56,7 +44,9 @@ export const put = async (endpoint, bodyData) => {
  * @param {string} id - The ID of the item to delete
  */
 export const deleteItem = async (endpoint, id) => {
-  const { data } = await API.delete(`/${endpoint}/${id}`);
+  const { data } = await apiClient.delete(`/${endpoint}/${id}`, {
+    headers: { "Idempotency-Key": createIdempotencyKey() },
+  });
   return data;
 };
 
@@ -66,7 +56,9 @@ export const deleteItem = async (endpoint, id) => {
  */
 export const postInvoice = async (invoiceData) => {
   // Assuming your invoice route is /api/inventory/invoices
-  const { data } = await API.post('/inventory/invoices', invoiceData);
+  const { data } = await apiClient.post('/inventory/invoices', invoiceData, {
+    headers: { "Idempotency-Key": createIdempotencyKey() },
+  });
   return data;
 };
 
@@ -76,6 +68,8 @@ export const postInvoice = async (invoiceData) => {
  * @param {object} paymentData - The payment details (amount, date, etc.).
  */
 export const recordPayment = async (invoiceId, paymentData) => {
-  const { data } = await API.post(`/inventory/invoices/${invoiceId}/payments`, paymentData);
+  const { data } = await apiClient.post(`/inventory/invoices/${invoiceId}/payments`, paymentData, {
+    headers: { "Idempotency-Key": createIdempotencyKey() },
+  });
   return data;
 };
